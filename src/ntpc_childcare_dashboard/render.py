@@ -585,7 +585,7 @@ def render_dashboard(
     }
 
     function formatHistoricalStatus(status) {
-        if (status === '遞補入托') return '<span style="color:var(--ok)">遞補入托</span>';
+        if (status === '遞補入托') return '<span style="color:var(--ok); white-space:nowrap;">遞補入托 🎉</span>';
         if (status === '屆齡取消') return '<span style="color:var(--danger)">屆齡取消</span>';
         return status;
     }
@@ -904,7 +904,11 @@ def render_dashboard(
             const people = (record.admitted_details || []).map((person) => {
                 const rank = formatChangeRank(person.previous_index, person.apyear);
                 const age = getAgeString(person.birthday, record.fetched_at);
-                return `<tr><td>${rank}</td><td>${person.name || '—'}</td><td>${person.birthday || '—'}</td><td>${age}</td><td>${person.category || '—'}</td><td><span style="color:var(--ok)">${person.status || '遞補入托'}</span></td></tr>`;
+                const statusText = person.status || '遞補入托';
+                const statusHtml = statusText === '遞補入托'
+                    ? formatHistoricalStatus(statusText)
+                    : `<span style="color:var(--ok)">${statusText}</span>`;
+                return `<tr><td>${rank}</td><td>${person.name || '—'}</td><td>${person.birthday || '—'}</td><td>${age}</td><td>${person.category || '—'}</td><td>${statusHtml}</td></tr>`;
             }).join('');
             const enrolled = record.prev_enroll != null && record.curr_enroll != null
                 ? `入托數：${record.prev_enroll} → ${record.curr_enroll} 人`

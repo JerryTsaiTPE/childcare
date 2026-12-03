@@ -144,6 +144,36 @@ class RenderTests(unittest.TestCase):
         self.assertIn("INDEX_PATH = ROOT / 'index.html'", source)
         self.assertNotIn("DASHBOARD_PATH = ROOT / 'dashboard.html'", source)
 
+    def test_historical_admitted_status_includes_celebration_icon(self):
+        html = render_dashboard(
+            all_data={
+                "Z0130": {
+                    "snapshot": {
+                        "org": {"orgid": "Z0130", "orgshort": "板橋柏翠", "orgname": "板橋柏翠公共托育中心", "distdesc": "板橋區", "capnum": 40, "enroll_count": 42},
+                        "waiting_count": 1,
+                        "last_month_enrolled": 42,
+                        "fetched_at": "2026-04-21T13:30:00+08:00",
+                        "entries": [],
+                    },
+                    "latest_change": {},
+                    "history": [],
+                    "admissions": [],
+                }
+            },
+            rule_text="",
+            validity_text="",
+            related_info_text="",
+        )
+        expected_snippet = "if (status === '遞補入托') return '<span style=\"color:var(--ok); white-space:nowrap;\">遞補入托 🎉</span>';"
+        self.assertIn(expected_snippet, html)
+        self.assertIn("const statusText = person.status || '遞補入托';", html)
+        self.assertIn("formatHistoricalStatus(statusText)", html)
+
+        index_html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn(expected_snippet, index_html)
+        self.assertIn("const statusText = person.status || '遞補入托';", index_html)
+        self.assertIn("formatHistoricalStatus(statusText)", index_html)
+
 
 if __name__ == '__main__':
     unittest.main()
