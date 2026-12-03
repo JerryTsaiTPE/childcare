@@ -174,6 +174,12 @@ class RenderTests(unittest.TestCase):
         self.assertIn("const statusText = person.status || '遞補入托';", index_html)
         self.assertIn("formatHistoricalStatus(statusText)", index_html)
 
+        for rendered in (html, index_html):
+            self.assertIn(".history-table, .admission-history-table { table-layout: fixed; min-width: 680px; }", rendered)
+            self.assertIn('class="panel-table history-table" style="font-size:13px; border-left: 3px solid var(--accent);"', rendered)
+            self.assertIn('class="panel-table history-table" style="font-size:13px; border-left: 3px solid transparent;"', rendered)
+            self.assertIn('class="panel-table admission-history-table"', rendered)
+
 
 if __name__ == '__main__':
     unittest.main()

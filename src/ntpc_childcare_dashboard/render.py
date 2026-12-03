@@ -149,6 +149,19 @@ def render_dashboard(
     .select-input { background: #0a1624; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .panel-table { min-width: 520px; }
+    .history-table, .admission-history-table { table-layout: fixed; min-width: 680px; }
+    .history-table th:nth-child(1), .history-table td:nth-child(1) { width: 10%; }
+    .history-table th:nth-child(2), .history-table td:nth-child(2) { width: 14%; }
+    .history-table th:nth-child(3), .history-table td:nth-child(3) { width: 18%; }
+    .history-table th:nth-child(4), .history-table td:nth-child(4) { width: 14%; }
+    .history-table th:nth-child(5), .history-table td:nth-child(5) { width: 16%; }
+    .history-table th:nth-child(6), .history-table td:nth-child(6) { width: 28%; overflow-wrap: anywhere; }
+    .admission-history-table th:nth-child(1), .admission-history-table td:nth-child(1) { width: 10%; }
+    .admission-history-table th:nth-child(2), .admission-history-table td:nth-child(2) { width: 15%; }
+    .admission-history-table th:nth-child(3), .admission-history-table td:nth-child(3) { width: 18%; }
+    .admission-history-table th:nth-child(4), .admission-history-table td:nth-child(4) { width: 21%; }
+    .admission-history-table th:nth-child(5), .admission-history-table td:nth-child(5) { width: 16%; }
+    .admission-history-table th:nth-child(6), .admission-history-table td:nth-child(6) { width: 20%; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(107, 139, 168, 0.18); }
     th { color: var(--muted); font-weight: 600; }
@@ -915,7 +928,7 @@ def render_dashboard(
                 : `本次推定遞補：${record.admitted_count || 0} 人`;
             card.innerHTML = `
                 <div class="timeline-meta"><div>${fmt.format(new Date(record.fetched_at))}</div><div style="color:var(--ok); font-weight:bold;">${enrolled}</div></div>
-                <div class="table-wrap"><table class="panel-table" style="font-size:13px; border-left:3px solid var(--ok);"><thead><tr><th>原序號</th><th>兒童姓名</th><th>出生日期</th><th>當時歲數</th><th>身分別</th><th>狀態</th></tr></thead><tbody>${people}</tbody></table></div>`;
+                <div class="table-wrap"><table class="panel-table admission-history-table" style="font-size:13px; border-left:3px solid var(--ok);"><thead><tr><th>原序號</th><th>兒童姓名</th><th>出生日期</th><th>當時歲數</th><th>身分別</th><th>狀態</th></tr></thead><tbody>${people}</tbody></table></div>`;
             timeline.appendChild(card);
         });
     }
@@ -1149,7 +1162,7 @@ def render_dashboard(
                     const removedStatusByKey = classifyHistoricalRemovalStatuses(item, currentOrgId);
                     if (item.added_details && item.added_details.length > 0) {
                         // 💡 加上 class="table-wrap" 確保手機上可以橫向滑動
-                        detailsHtml += '<div class="table-wrap" style="margin-top:10px; margin-bottom:15px;"><table class="panel-table" style="font-size:13px; border-left: 3px solid var(--accent);"><thead><tr><th>新序號</th><th>兒童姓名</th><th>目前歲數</th><th>身分別</th><th>狀態</th><th style="color:var(--accent)">同步候補(目前)</th></tr></thead><tbody>';
+                        detailsHtml += '<div class="table-wrap" style="margin-top:10px; margin-bottom:15px;"><table class="panel-table history-table" style="font-size:13px; border-left: 3px solid var(--accent);"><thead><tr><th>新序號</th><th>兒童姓名</th><th>目前歲數</th><th>身分別</th><th>狀態</th><th style="color:var(--accent)">同步候補(目前)</th></tr></thead><tbody>';
                         item.added_details.forEach(ad => {
                             const age = getAgeString(ad.birthday || ad.cbirthday, item.fetched_at);
                             const categoryStr = ad.category || ad.displaydesc || '—';
@@ -1179,7 +1192,7 @@ def render_dashboard(
 
                     if (item.removed_details && item.removed_details.length > 0) {
                         // 💡 加上 class="table-wrap" 確保手機上可以橫向滑動
-                        detailsHtml += '<div class="table-wrap" style="margin-top:10px;"><table class="panel-table" style="font-size:13px;"><thead><tr><th>原序號</th><th>兒童姓名</th><th>當時歲數</th><th>身分別</th><th>狀態</th><th style="color:var(--accent)">同步候補(目前)</th></tr></thead><tbody>';
+                        detailsHtml += '<div class="table-wrap" style="margin-top:10px;"><table class="panel-table history-table" style="font-size:13px; border-left: 3px solid transparent;"><thead><tr><th>原序號</th><th>兒童姓名</th><th>當時歲數</th><th>身分別</th><th>狀態</th><th style="color:var(--accent)">同步候補(目前)</th></tr></thead><tbody>';
                         
                         item.removed_details.forEach(rd => {
                             const age = getAgeString(rd.birthday, item.fetched_at);
