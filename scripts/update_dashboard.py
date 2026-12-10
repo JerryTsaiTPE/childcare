@@ -36,6 +36,11 @@ try:
 except ImportError:
     telegram_notifier = None
 
+try:
+    import proxy_health
+except ImportError:
+    proxy_health = None
+
 from ntpc_childcare_dashboard.render import render_dashboard
 from ntpc_childcare_dashboard.tracker import (
     build_admission_archive_record,
@@ -521,6 +526,7 @@ def _run_update_cycle(*, run_id: str) -> int:
     })
     backoff_state = load_api_backoff_state(API_BACKOFF_FILE)
     circuit_open = is_api_circuit_open(backoff_state)
+    node_health_detail: str | None = None
     if api_proxy_url and not circuit_open:
         proxy_error = probe_service_proxy(api_proxy_url)
         if proxy_error:
@@ -532,6 +538,30 @@ def _run_update_cycle(*, run_id: str) -> int:
             if telegram_notifier:
                 telegram_notifier.record_failure("Proxy 出口伺服器連線探針失敗", detail=str(proxy_error))
             return 1
+    elif not api_proxy_url and not circuit_open and proxy_health:
+        print("🔍 正在檢查 NAS 入口與雙 VPS 跳板節點健康狀態...")
+        node_results = proxy_health.check_proxy_nodes()
+        node_health_detail = proxy_health.format_node_status_summary(node_results)
+        for line in node_health_detail.splitlines():
+            print(f"   {line}")
+        append_update_history(update_history_path, {
+            'event': 'proxy_nodes_health_checked',
+            'run_id': run_id,
+            'all_ok': all(item['ok'] for item in node_results),
+            'nodes': [
+                {
+                    'id': item['id'],
+                    'host': item['host'],
+                    'port': item['port'],
+                    'ok': item['ok'],
+                    'duration_ms': item['duration_ms'],
+                    'error': item['error'],
+                }
+                for item in node_results
+            ],
+        })
+        if telegram_notifier:
+            telegram_notifier.record_node_health(node_results)
 
     # `enroll_count` drives admission inference.  The source exposes it only
     # through the full center-list endpoint, so refresh that endpoint at the
@@ -670,9 +700,12 @@ def _run_update_cycle(*, run_id: str) -> int:
                         'duration_ms': round((time.monotonic() - org_list_started_at) * 1000),
                     })
                     if telegram_notifier:
+                        failure_detail = str(error)
+                        if node_health_detail:
+                            failure_detail = f"{failure_detail}\n\n[跳板節點檢查]\n{node_health_detail}"
                         telegram_notifier.record_failure(
                             f"獲取第 {batch_index + 1} 批公托清單連線失敗 ({type(error).__name__})",
-                            detail=str(error)
+                            detail=failure_detail,
                         )
                     return 1
 
